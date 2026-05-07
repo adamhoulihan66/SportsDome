@@ -16,7 +16,7 @@
       margin: 0 auto;
       padding: 20px;
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
+      grid-template-columns: 180px minmax(0, 1fr);
       gap: 16px;
     }
     @media (max-width: 800px) {
@@ -48,26 +48,6 @@
       letter-spacing: 0.12em;
       color: #9aa0b8;
       margin-bottom: 6px;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: #9aa0b8;
-      margin-bottom: 2px;
-    }
-    input[type="text"], input[type="password"], input[type="number"] {
-      width: 100%;
-      padding: 6px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #050816;
-      color: #f5f5f5;
-      font-size: 13px;
-      box-sizing: border-box;
-    }
-    input:focus {
-      outline: none;
-      border-color: #0ff0fc;
     }
     .btn {
       display: inline-flex;
@@ -101,12 +81,30 @@
       color: #ff4d4d;
       border: 1px solid #ff4d4d;
     }
-    .admin-status {
-      margin-top: 6px;
-      font-size: 12px;
+
+    .admin-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      cursor: pointer;
     }
-    .admin-status .ok { color: #28c76f; font-weight: 600; }
-    .admin-status .bad { color: #ff4d4d; font-weight: 600; }
+    .admin-pill span.dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: #ff4d4d;
+    }
+    .admin-pill span.dot.ok {
+      background: #28c76f;
+    }
 
     .leaderboard-header {
       display: flex;
@@ -182,49 +180,16 @@
     .add-player.visible { display:flex; }
     .add-player input[type="text"] { max-width: 180px; }
     .add-player input[type="number"] { max-width: 80px; }
-
-    .share-box {
-      margin-top: 20px;
-    }
-    .share-row {
-      display:flex;
-      gap:6px;
-      margin-top:4px;
-    }
-    .share-row input {
-      flex:1;
-      font-size:11px;
-      padding:5px 7px;
-    }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- LEFT: ADMIN LOGIN + SHARE -->
+    <!-- LEFT: SMALL ADMIN ONLY -->
     <div class="panel">
-      <div class="section-title">Admin Login</div>
-      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px;">
-        <div>
-          <label for="adminUser">Username</label>
-          <input id="adminUser" type="text" />
-        </div>
-        <div>
-          <label for="adminPass">Password</label>
-          <input id="adminPass" type="password" />
-        </div>
-      </div>
-      <button id="loginBtn" class="btn btn-primary">Log In</button>
-      <button id="logoutBtn" class="btn btn-outline" style="margin-left:4px; display:none;">Log Out</button>
-      <div class="admin-status" id="adminStatus">
-        <span class="bad">Not authenticated</span>
-      </div>
-
-      <div class="share-box">
-        <div class="section-title">Share Link</div>
-        <div class="share-row">
-          <input id="shareUrl" type="text" readonly />
-          <button id="copyLinkBtn" class="btn btn-outline">Copy</button>
-        </div>
+      <div class="section-title">Controls</div>
+      <div id="adminPill" class="admin-pill">
+        <span class="dot" id="adminDot"></span>
+        <span id="adminPillText">Admin</span>
       </div>
     </div>
 
@@ -259,7 +224,7 @@
   </div>
 
   <script>
-    const defaultPlayers = [
+    const players = [
       { id: 1,  name: "Alex Hunter",   points: 145 },
       { id: 2,  name: "Morgan Steele", points: 138 },
       { id: 3,  name: "Jordan Blaze",  points: 132 },
@@ -302,19 +267,13 @@
       { id:40,  name: "Kai Voltage",   points: 40  }
     ];
 
-    const stored = localStorage.getItem("sportsDomePlayersV5");
-    let players = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(defaultPlayers));
-    let nextId = players.reduce((max, p) => Math.max(max, p.id), 0) + 1;
     let isAdmin = false;
     let isEditing = false;
+    let nextId = 41; // for added players
 
     function fmtTime() {
       const d = new Date();
       return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function savePlayers() {
-      localStorage.setItem("sportsDomePlayersV5", JSON.stringify(players));
     }
 
     function updatePlayerCount() {
@@ -380,8 +339,11 @@
           del.style.padding = "2px 5px";
           del.style.fontSize = "10px";
           del.addEventListener("click", () => {
-            players = players.filter(pl => pl.id !== p.id);
-            renderLeaderboard("edit");
+            const idxInPlayers = players.findIndex(pl => pl.id === p.id);
+            if (idxInPlayers !== -1) {
+              players.splice(idxInPlayers, 1);
+              renderLeaderboard("edit");
+            }
           });
           actions.appendChild(del);
         }
@@ -397,63 +359,38 @@
       updatePlayerCount();
     }
 
-    function initShareUrl() {
-      const shareInput = document.getElementById("shareUrl");
-      const copyBtn = document.getElementById("copyLinkBtn");
-      shareInput.value = window.location.href;
-      copyBtn.addEventListener("click", () => {
-        shareInput.select();
-        shareInput.setSelectionRange(0, 99999);
-        document.execCommand("copy");
-        copyBtn.textContent = "Copied!";
-        setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
-      });
-    }
-
     function updateAdminUI() {
       const editControls = document.getElementById("editControls");
       const addRow = document.getElementById("addPlayerRow");
+      const adminDot = document.getElementById("adminDot");
+      const pillText = document.getElementById("adminPillText");
       if (isAdmin) {
         editControls.classList.add("visible");
         addRow.classList.add("visible");
+        adminDot.classList.add("ok");
+        pillText.textContent = "Admin (On)";
       } else {
         editControls.classList.remove("visible");
         addRow.classList.remove("visible");
+        adminDot.classList.remove("ok");
+        pillText.textContent = "Admin";
       }
     }
 
-    function initAdmin() {
-      const loginBtn = document.getElementById("loginBtn");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const adminStatus = document.getElementById("adminStatus");
-
-      loginBtn.addEventListener("click", () => {
-        const u = document.getElementById("adminUser").value.trim();
-        const p = document.getElementById("adminPass").value.trim();
+    function initAdminPrompt() {
+      const adminPill = document.getElementById("adminPill");
+      adminPill.addEventListener("click", () => {
+        if (isAdmin) return;
+        const u = prompt("Admin username:");
+        if (u === null) return;
+        const p = prompt("Admin password:");
+        if (p === null) return;
         if (u === "admin" && p === "password123") {
           isAdmin = true;
-          adminStatus.innerHTML = '<span class="ok">Admin authenticated</span>';
-          loginBtn.style.display = "none";
-          logoutBtn.style.display = "inline-flex";
           updateAdminUI();
         } else {
-          isAdmin = false;
-          adminStatus.innerHTML = '<span class="bad">Not authenticated (wrong login)</span>';
-          updateAdminUI();
+          alert("Incorrect username or password.");
         }
-      });
-
-      logoutBtn.addEventListener("click", () => {
-        isAdmin = false;
-        isEditing = false;
-        adminStatus.innerHTML = '<span class="bad">Not authenticated</span>';
-        loginBtn.style.display = "inline-flex";
-        logoutBtn.style.display = "none";
-        updateAdminUI();
-        renderLeaderboard("view");
-        document.getElementById("editBtn").style.display = "inline-flex";
-        document.getElementById("saveBtn").style.display = "none";
-        document.getElementById("cancelBtn").style.display = "none";
       });
     }
 
@@ -490,7 +427,6 @@
           if (p && !isNaN(val)) p.points = val;
         });
 
-        savePlayers();
         isEditing = false;
         renderLeaderboard("view");
         editBtn.style.display = "inline-flex";
@@ -519,12 +455,11 @@
       });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      renderLeaderboard("view");
-      initShareUrl();
-      initAdmin();
-      initEditControls();
-    });
+    // Run immediately (script is at bottom)
+    renderLeaderboard("view");
+    updateAdminUI();
+    initAdminPrompt();
+    initEditControls();
   </script>
 </body>
 </html>
