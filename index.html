@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sports Dome Survivor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #050710;
+      color: #f5f5f5;
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 800px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #111729;
+      border-radius: 10px;
+      padding: 14px 16px 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0ff0fc;
+    }
+    .subtitle {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9aa0b8;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9aa0b8;
+      margin-bottom: 6px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #9aa0b8;
+      margin-bottom: 2px;
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #050816;
+      color: #f5f5f5;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    input:focus {
+      outline: none;
+      border-color: #0ff0fc;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #f4a40f;
+      color: #000;
+    }
+    .btn-outline {
+      background: transparent;
+      color: #0ff0fc;
+      border: 1px solid #0ff0fc;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #9aa0b8;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-danger {
+      background: transparent;
+      color: #ff4d4d;
+      border: 1px solid #ff4d4d;
+    }
+    .admin-status {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .admin-status .ok { color: #28c76f; font-weight: 600; }
+    .admin-status .bad { color: #ff4d4d; font-weight: 600; }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .leaderboard-meta {
+      font-size: 11px;
+      color: #9aa0b8;
+    }
+    .leaderboard {
+      max-height: 420px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-top: 8px;
+    }
+    .lb-row {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 0.7fr) 54px;
+      align-items: center;
+      padding: 6px 8px;
+      font-size: 13px;
+      column-gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .lb-row:nth-child(odd) { background: rgba(7,10,32,0.9); }
+    .lb-row:nth-child(even) { background: rgba(4,6,20,0.9); }
+    .lb-rank {
+      text-align: center;
+      color: #9aa0b8;
+      font-weight: 600;
+    }
+    .lb-name { font-weight: 600; }
+    .lb-points {
+      text-align: right;
+      font-weight: 600;
+      color: #f4a40f;
+    }
+    .badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 9px;
+      text-transform: uppercase;
+    }
+    .badge-gold { background:#f4d03f; color:#000;}
+    .badge-silver { background:#bdc3c7; color:#000;}
+    .badge-bronze { background:#d1913c; color:#000;}
+
+    .edit-controls {
+      display: none;
+      gap: 4px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .edit-controls.visible { display: flex; }
+
+    .add-player {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255,255,255,0.2);
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+      color: #9aa0b8;
+    }
+    .add-player.visible { display:flex; }
+    .add-player input[type="text"] { max-width: 180px; }
+    .add-player input[type="number"] { max-width: 80px; }
+
+    .share-box {
+      margin-top: 20px;
+    }
+    .share-row {
+      display:flex;
+      gap:6px;
+      margin-top:4px;
+    }
+    .share-row input {
+      flex:1;
+      font-size:11px;
+      padding:5px 7px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LEFT: ADMIN LOGIN + SHARE -->
+    <div class="panel">
+      <div class="section-title">Admin Login</div>
+      <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px;">
+        <div>
+          <label for="adminUser">Username</label>
+          <input id="adminUser" type="text" />
+        </div>
+        <div>
+          <label for="adminPass">Password</label>
+          <input id="adminPass" type="password" />
+        </div>
+      </div>
+      <button id="loginBtn" class="btn btn-primary">Log In</button>
+      <button id="logoutBtn" class="btn btn-outline" style="margin-left:4px; display:none;">Log Out</button>
+      <div class="admin-status" id="adminStatus">
+        <span class="bad">Not authenticated</span>
+      </div>
+
+      <div class="share-box">
+        <div class="section-title">Share Link</div>
+        <div class="share-row">
+          <input id="shareUrl" type="text" readonly />
+          <button id="copyLinkBtn" class="btn btn-outline">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LEADERBOARD -->
+    <div class="panel">
+      <h1>Sports Dome Survivor</h1>
+      <div class="subtitle">Leaderboard</div>
+
+      <div class="leaderboard-header">
+        <div>
+          <div style="font-size:13px; text-transform:uppercase; letter-spacing:0.12em;">Players</div>
+          <div class="leaderboard-meta">
+            <span id="playerCount">0</span> contestants · Last updated <span id="lastUpdated">now</span>
+          </div>
+        </div>
+        <div class="edit-controls" id="editControls">
+          <button id="editBtn" class="btn btn-outline">Edit</button>
+          <button id="saveBtn" class="btn btn-primary" style="display:none;">Save</button>
+          <button id="cancelBtn" class="btn btn-ghost" style="display:none;">Cancel</button>
+        </div>
+      </div>
+
+      <div class="leaderboard" id="leaderboard"></div>
+
+      <div class="add-player" id="addPlayerRow">
+        <span>Add player:</span>
+        <input id="newPlayerName" type="text" placeholder="Name" />
+        <input id="newPlayerPoints" type="number" placeholder="Points" min="0" />
+        <button id="addPlayerBtn" class="btn btn-outline">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultPlayers = [
+      { id: 1,  name: "Alex Hunter",   points: 145 },
+      { id: 2,  name: "Morgan Steele", points: 138 },
+      { id: 3,  name: "Jordan Blaze",  points: 132 },
+      { id: 4,  name: "Casey Night",   points: 129 },
+      { id: 5,  name: "Taylor Cross",  points: 124 },
+      { id: 6,  name: "Riley Stone",   points: 120 },
+      { id: 7,  name: "Sam Archer",    points: 118 },
+      { id: 8,  name: "Jamie Frost",   points: 115 },
+      { id: 9,  name: "Drew Viper",    points: 111 },
+      { id:10,  name: "Reese Canyon",  points: 108 },
+      { id:11,  name: "Parker Storm",  points: 106 },
+      { id:12,  name: "Skyler Forge",  points: 103 },
+      { id:13,  name: "Hayden Clutch", points: 99  },
+      { id:14,  name: "Logan Raze",    points: 97  },
+      { id:15,  name: "Quinn Hazard",  points: 95  },
+      { id:16,  name: "Avery Shock",   points: 92  },
+      { id:17,  name: "Rowan Fury",    points: 89  },
+      { id:18,  name: "Dak Ryder",     points: 87  },
+      { id:19,  name: "Blair Titan",   points: 85  },
+      { id:20,  name: "Evan Rogue",    points: 82  },
+      { id:21,  name: "Phoenix Vale",  points: 78  },
+      { id:22,  name: "Sage Hollow",   points: 76  },
+      { id:23,  name: "Kendall Rush",  points: 74  },
+      { id:24,  name: "Tate Mercer",   points: 72  },
+      { id:25,  name: "Mack Fury",     points: 70  },
+      { id:26,  name: "Dylan Cage",    points: 68  },
+      { id:27,  name: "Cory Ember",    points: 66  },
+      { id:28,  name: "Jamie Steel",   points: 64  },
+      { id:29,  name: "Rowe Shadow",   points: 62  },
+      { id:30,  name: "Jess Riot",     points: 60  },
+      { id:31,  name: "Lane Vector",   points: 58  },
+      { id:32,  name: "Harley Prime",  points: 56  },
+      { id:33,  name: "Sky Matrix",    points: 54  },
+      { id:34,  name: "Cam Orbit",     points: 52  },
+      { id:35,  name: "Indie Nova",    points: 50  },
+      { id:36,  name: "Ash Quake",     points: 48  },
+      { id:37,  name: "Tori Pulse",    points: 46  },
+      { id:38,  name: "Reid Havoc",    points: 44  },
+      { id:39,  name: "Remy Flux",     points: 42  },
+      { id:40,  name: "Kai Voltage",   points: 40  }
+    ];
+
+    const stored = localStorage.getItem("sportsDomePlayersV5");
+    let players = stored ? JSON.parse(stored) : JSON.parse(JSON.stringify(defaultPlayers));
+    let nextId = players.reduce((max, p) => Math.max(max, p.id), 0) + 1;
+    let isAdmin = false;
+    let isEditing = false;
+
+    function fmtTime() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function savePlayers() {
+      localStorage.setItem("sportsDomePlayersV5", JSON.stringify(players));
+    }
+
+    function updatePlayerCount() {
+      document.getElementById("playerCount").textContent = players.length;
+    }
+
+    function renderLeaderboard(mode = "view") {
+      const container = document.getElementById("leaderboard");
+      const sorted = [...players].sort((a, b) => b.points - a.points);
+      container.innerHTML = "";
+
+      sorted.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "lb-row";
+
+        const rank = document.createElement("div");
+        rank.className = "lb-rank";
+        rank.textContent = idx + 1;
+
+        const nameCol = document.createElement("div");
+        if (mode === "edit") {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = p.name;
+          inp.dataset.playerId = p.id;
+          nameCol.appendChild(inp);
+        } else {
+          const nameEl = document.createElement("div");
+          nameEl.className = "lb-name";
+          nameEl.textContent = p.name;
+          if (idx < 3) {
+            const badge = document.createElement("span");
+            badge.classList.add("badge");
+            if (idx === 0) { badge.classList.add("badge-gold"); badge.textContent = "1st"; }
+            else if (idx === 1) { badge.classList.add("badge-silver"); badge.textContent = "2nd"; }
+            else { badge.classList.add("badge-bronze"); badge.textContent = "3rd"; }
+            nameEl.appendChild(badge);
+          }
+          nameCol.appendChild(nameEl);
+        }
+
+        const pointsCol = document.createElement("div");
+        pointsCol.className = "lb-points";
+        if (mode === "edit") {
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = "0";
+          inp.value = p.points;
+          inp.dataset.playerId = p.id;
+          inp.style.maxWidth = "70px";
+          pointsCol.appendChild(inp);
+        } else {
+          pointsCol.textContent = p.points;
+        }
+
+        const actions = document.createElement("div");
+        actions.style.textAlign = "right";
+        if (mode === "edit") {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.textContent = "X";
+          del.className = "btn btn-danger";
+          del.style.padding = "2px 5px";
+          del.style.fontSize = "10px";
+          del.addEventListener("click", () => {
+            players = players.filter(pl => pl.id !== p.id);
+            renderLeaderboard("edit");
+          });
+          actions.appendChild(del);
+        }
+
+        row.appendChild(rank);
+        row.appendChild(nameCol);
+        row.appendChild(pointsCol);
+        row.appendChild(actions);
+        container.appendChild(row);
+      });
+
+      document.getElementById("lastUpdated").textContent = fmtTime();
+      updatePlayerCount();
+    }
+
+    function initShareUrl() {
+      const shareInput = document.getElementById("shareUrl");
+      const copyBtn = document.getElementById("copyLinkBtn");
+      shareInput.value = window.location.href;
+      copyBtn.addEventListener("click", () => {
+        shareInput.select();
+        shareInput.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1200);
+      });
+    }
+
+    function updateAdminUI() {
+      const editControls = document.getElementById("editControls");
+      const addRow = document.getElementById("addPlayerRow");
+      if (isAdmin) {
+        editControls.classList.add("visible");
+        addRow.classList.add("visible");
+      } else {
+        editControls.classList.remove("visible");
+        addRow.classList.remove("visible");
+      }
+    }
+
+    function initAdmin() {
+      const loginBtn = document.getElementById("loginBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const adminStatus = document.getElementById("adminStatus");
+
+      loginBtn.addEventListener("click", () => {
+        const u = document.getElementById("adminUser").value.trim();
+        const p = document.getElementById("adminPass").value.trim();
+        if (u === "admin" && p === "password123") {
+          isAdmin = true;
+          adminStatus.innerHTML = '<span class="ok">Admin authenticated</span>';
+          loginBtn.style.display = "none";
+          logoutBtn.style.display = "inline-flex";
+          updateAdminUI();
+        } else {
+          isAdmin = false;
+          adminStatus.innerHTML = '<span class="bad">Not authenticated (wrong login)</span>';
+          updateAdminUI();
+        }
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        isAdmin = false;
+        isEditing = false;
+        adminStatus.innerHTML = '<span class="bad">Not authenticated</span>';
+        loginBtn.style.display = "inline-flex";
+        logoutBtn.style.display = "none";
+        updateAdminUI();
+        renderLeaderboard("view");
+        document.getElementById("editBtn").style.display = "inline-flex";
+        document.getElementById("saveBtn").style.display = "none";
+        document.getElementById("cancelBtn").style.display = "none";
+      });
+    }
+
+    function initEditControls() {
+      const editBtn = document.getElementById("editBtn");
+      const saveBtn = document.getElementById("saveBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const addName = document.getElementById("newPlayerName");
+      const addPoints = document.getElementById("newPlayerPoints");
+      const addBtn = document.getElementById("addPlayerBtn");
+
+      editBtn.addEventListener("click", () => {
+        if (!isAdmin) return;
+        isEditing = true;
+        renderLeaderboard("edit");
+        editBtn.style.display = "none";
+        saveBtn.style.display = "inline-flex";
+        cancelBtn.style.display = "inline-flex";
+      });
+
+      saveBtn.addEventListener("click", () => {
+        if (!isAdmin || !isEditing) return;
+
+        document.querySelectorAll('#leaderboard input[type="text"]').forEach(inp => {
+          const id = parseInt(inp.dataset.playerId, 10);
+          const p = players.find(pl => pl.id === id);
+          if (p && inp.value.trim()) p.name = inp.value.trim();
+        });
+
+        document.querySelectorAll('#leaderboard input[type="number"]').forEach(inp => {
+          const id = parseInt(inp.dataset.playerId, 10);
+          const p = players.find(pl => pl.id === id);
+          const val = parseInt(inp.value, 10);
+          if (p && !isNaN(val)) p.points = val;
+        });
+
+        savePlayers();
+        isEditing = false;
+        renderLeaderboard("view");
+        editBtn.style.display = "inline-flex";
+        saveBtn.style.display = "none";
+        cancelBtn.style.display = "none";
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        if (!isAdmin) return;
+        isEditing = false;
+        renderLeaderboard("view");
+        editBtn.style.display = "inline-flex";
+        saveBtn.style.display = "none";
+        cancelBtn.style.display = "none";
+      });
+
+      addBtn.addEventListener("click", () => {
+        if (!isAdmin) return;
+        const name = addName.value.trim();
+        const pts = parseInt(addPoints.value, 10);
+        if (!name || isNaN(pts)) return;
+        players.push({ id: nextId++, name, points: pts });
+        addName.value = "";
+        addPoints.value = "";
+        renderLeaderboard("edit");
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderLeaderboard("view");
+      initShareUrl();
+      initAdmin();
+      initEditControls();
+    });
+  </script>
+</body>
+</html>
+
